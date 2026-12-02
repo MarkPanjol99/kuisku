@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Pintar Anak TK</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap');
+    
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      text-align: center;
+    }
+    .container {
+      background: white;
+      border-radius: 30px;
+      padding: 25px 20px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+      border: 6px solid #ffde59;
+      margin: auto;
+    }
+    h1 { color: #ff6b6b; font-size: 2em; margin: 0 0 8px 0; }
+    input[type="text"] {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3em;
+      padding: 12px 18px;
+      border-radius: 20px;
+      border: 3px solid #4ecdc4;
+      width: 85%;
+      max-width: 350px;
+      text-align: center;
+      margin-bottom: 15px;
+      outline: none;
+    }
+    .modul-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: 5px;
+    }
+    @media (min-width: 600px) {
+      .modul-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .btn-modul {
+      color: white;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 8px;
+      font-size: 1.05em;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+      transition: transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-modul span.ikon { font-size: 2em; }
+    .btn-modul:active { transform: translateY(4px); }
+    
+    .c1 { background: #4ecdc4; box-shadow: 0 5px 0 #38a39c; }
+    .c2 { background: #ff9f43; box-shadow: 0 5px 0 #d97e26; }
+    .c3 { background: #ff6b6b; box-shadow: 0 5px 0 #d64545; }
+    .c4 { background: #a55eea; box-shadow: 0 5px 0 #823ec7; }
+    .c5 { background: #2ecc71; box-shadow: 0 5px 0 #219653; }
+    .c6 { background: #3498db; box-shadow: 0 5px 0 #217dbb; }
+    
+    .soal-box { font-size: 1.5em; color: #333; margin: 12px 0; line-height: 1.3; }
+    .gambar-soal { font-size: 4.2em; margin: 8px 0; min-height: 85px; }
+    .opsi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-opsi {
+      background: #f7f9fc;
+      border: 4px solid #dfe6e9;
+      border-radius: 20px;
+      padding: 16px 10px;
+      font-size: 1.3em;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-opsi:hover { background: #fff3cd; border-color: #ffde59; transform: scale(1.02); }
+    .btn-opsi.benar { background: #d4edda !important; border-color: #28a745 !important; }
+    .btn-opsi.salah { background: #f8d7da !important; border-color: #dc3545 !important; }
+    
+    .btn-suara {
+      background: #ffde59;
+      border: none;
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 1em;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+    }
+    .btn-mic {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 24px;
+      font-size: 1.15em;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+      margin: 4px 0 8px 0;
+      box-shadow: 0 5px 0 #d64545;
+      transition: 0.2s;
+    }
+    .btn-mic.mendengarkan {
+      background: #2ecc71;
+      box-shadow: 0 5px 0 #219653;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    #status-suara {
+      font-size: 0.95em;
+      color: #555;
+      min-height: 22px;
+      margin-bottom: 12px;
+      font-style: italic;
+    }
+    .btn-kembali-kecil {
+      background: #dfe6e9;
+      border: none;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-family: 'Fredoka', sans-serif;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .skor-besar { font-size: 4em; color: #4ecdc4; margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HALAMAN AWAL -->
+  <div id="halaman-awal">
+    <h1>🎈 Kuis Pintar Anak TK 🎈</h1>
+    <input type="text" id="nama-anak" placeholder="Tulis Namamu di Sini...">
+    <p style="font-size: 1.1em; color: #666; margin: 5px 0 12px 0;">Pilih Permainan (20 Modul × 10 Soal):</p>
+    <div class="modul-grid" id="daftar-modul"></div>
+  </div>
+
+  <!-- HALAMAN KUIS -->
+  <div id="halaman-kuis" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; color:#666; margin-bottom:10px;">
+      <button class="btn-kembali-kecil" onclick="kembaliMenu()">🏠 Menu</button>
+      <span id="info-modul" style="font-weight:bold;">Modul</span>
+      <span id="info-nomor">1/10</span>
+    </div>
+    
+    <div class="gambar-soal" id="tampil-gambar">🍎</div>
+    <div>
+      <button class="btn-suara" onclick="bacaSoal()">🔊 Ulangi Soal & Pilihan</button>
+    </div>
+    <div class="soal-box" id="tampil-soal">Pertanyaan</div>
+
+    <!-- TOMBOL JAWAB PAKAI SUARA -->
+    <button id="btn-mic" class="btn-mic" onclick="mulaiDengarJawaban()">🎤 Jawab Pakai Suara</button>
+    <div id="status-suara">Tekan tombol merah di atas lalu sebutkan jawabanmu!</div>
+    
+    <div class="opsi-grid" id="wadah-opsi"></div>
+  </div>
+
+  <!-- HALAMAN HASIL -->
+  <div id="halaman-hasil" class="hidden">
+    <h1>🎉 Hebat Sekali! 🎉</h1>
+    <p id="ucapan-nama" style="font-size: 1.3em;"></p>
+    <div class="skor-besar" id="tampil-skor">100</div>
+    <p id="status-simpan" style="color: #666;">Menyimpan nilai ke spreadsheet...</p>
+    <button class="btn-modul c1" style="width:100%; margin-top:15px; font-size:1.3em;" onclick="kembaliMenu()">🏠 Pilih Modul Lain</button>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+  // =========================================================================
+  const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxC4Q-ptLL_3evT4L_PRSHk5a5H2CKll2nuTZrcUx-hQtlxoKHyFr5HdsXykIptLez5/exec";
+
+  // 20 MODUL × 10 SOAL = 200 SOAL ANAK TK
+  const bankSoal = {
+    m01: {
+      ikon: "🎨", judul: "1. Mengenal Warna",
+      soal: [
+        { tanya: "Apa warna buah apel ini?", gambar: "🍎", opsi: ["🔴 Merah", "🔵 Biru", "🟡 Kuning", "🟢 Hijau"], jawab: "🔴 Merah" },
+        { tanya: "Apa warna buah pisang ini?", gambar: "🍌", opsi: ["🟣 Ungu", "🟡 Kuning", "⚫ Hitam", "🟤 Cokelat"], jawab: "🟡 Kuning" },
+        { tanya: "Apa warna daun pohon ini?", gambar: "🍃", opsi: ["🟢 Hijau", "🔴 Merah", "🟠 Oranye", "⚪ Putih"], jawab: "🟢 Hijau" },
+        { tanya: "Apa warna buah jeruk ini?", gambar: "🍊", opsi: ["🔵 Biru", "🟠 Oranye", "⚫ Hitam", "🟢 Hijau"], jawab: "🟠 Oranye" },
+        { tanya: "Apa warna terong ini?", gambar: "🍆", opsi: ["🟡 Kuning", "🟣 Ungu", "🔴 Merah", "⚪ Putih"], jawab: "🟣 Ungu" },
+        { tanya: "Apa warna langit cerah di siang hari?", gambar: "🏞️", opsi: ["🔵 Biru", "⚫ Hitam", "🔴 Merah", "🟤 Cokelat"], jawab: "🔵 Biru" },
+        { tanya: "Apa warna kapas dan awan?", gambar: "☁️", opsi: ["⚪ Putih", "🟢 Hijau", "🟣 Ungu", "🟠 Oranye"], jawab: "⚪ Putih" },
+        { tanya: "Apa warna ban mobil?", gambar: "🛞", opsi: ["⚫ Hitam", "🟡 Kuning", "🔴 Merah", "🔵 Biru"], jawab: "⚫ Hitam" },
+        { tanya: "Apa warna batang pohon kayu?", gambar: "🪵", opsi: ["🟤 Cokelat", "⚪ Putih", "🟢 Hijau", "🟣 Ungu"], jawab: "🟤 Cokelat" },
+        { tanya: "Apa warna buah stroberi ini?", gambar: "🍓", opsi: ["🔴 Merah", "🔵 Biru", "⚫ Hitam", "🟡 Kuning"], jawab: "🔴 Merah" }
+      ]
+    },
+    m02: {
+      ikon: "🔢", judul: "2. Ayo Berhitung",
+      soal: [
+        { tanya: "Ada berapa kucing di gambar?", gambar: "🐱 🐱", opsi: ["1", "2", "3", "4"], jawab: "2" },
+        { tanya: "Hitung jumlah bintangnya!", gambar: "⭐ ⭐ ⭐ ⭐", opsi: ["2", "3", "4", "5"], jawab: "4" },
+        { tanya: "Ada berapa mobil di bawah ini?", gambar: "🚗 🚗 🚗", opsi: ["3", "5", "1", "2"], jawab: "3" },
+        { tanya: "Hitung semua stroberinya!", gambar: "🍓 🍓 🍓 🍓 🍓", opsi: ["4", "5", "6", "3"], jawab: "5" },
+        { tanya: "Ada berapa matahari?", gambar: "☀️", opsi: ["1", "2", "3", "0"], jawab: "1" },
+        { tanya: "Hitung jumlah apelnya!", gambar: "🍎🍎🍎 🍎🍎🍎", opsi: ["6", "4", "5", "7"], jawab: "6" },
+        { tanya: "Ada berapa bola di bawah ini?", gambar: "⚽⚽⚽⚽ ⚽⚽⚽", opsi: ["7", "5", "8", "6"], jawab: "7" },
+        { tanya: "Hitung jumlah ikannya!", gambar: "🐟🐟🐟🐟 🐟🐟🐟🐟", opsi: ["8", "6", "9", "7"], jawab: "8" },
+        { tanya: "Ada berapa bunga semuanya?", gambar: "🌸🌸🌸🌸🌸 🌸🌸🌸🌸", opsi: ["9", "7", "8", "10"], jawab: "9" },
+        { tanya: "Hitung semua donat manisnya!", gambar: "🍩🍩🍩🍩🍩 🍩🍩🍩🍩🍩", opsi: ["10", "8", "9", "5"], jawab: "10" }
+      ]
+    },
+    m03: {
+      ikon: "🦁", judul: "3. Dunia Hewan",
+      soal: [
+        { tanya: "Hewan mana yang punya belalai panjang?", gambar: "🌿", opsi: ["🐘 Gajah", "🦒 Jerapah", "🦁 Singa", "🐒 Monyet"], jawab: "🐘 Gajah" },
+        { tanya: "Hewan apa yang suka makan wortel?", gambar: "🥕", opsi: ["🐸 Katak", "🐰 Kelinci", "🐟 Ikan", "🐔 Ayam"], jawab: "🐰 Kelinci" },
+        { tanya: "Hewan apa yang hidup di air?", gambar: "🌊", opsi: ["🐟 Ikan", "🐯 Harimau", "🐦 Burung", "🐐 Kambing"], jawab: "🐟 Ikan" },
+        { tanya: "Hewan apa yang lehernya sangat panjang?", gambar: "🌳", opsi: ["🦒 Jerapah", "🦓 Zebra", "🐻 Beruang", "🐢 Kura-kura"], jawab: "🦒 Jerapah" },
+        { tanya: "Hewan apa yang bisa terbang tinggi?", gambar: "☁️", opsi: ["🐦 Burung", "🐍 Ular", "🐄 Sapi", "🐊 Buaya"], jawab: "🐦 Burung" },
+        { tanya: "Hewan apa yang menghasilkan madu manis?", gambar: "🍯", opsi: ["🐝 Lebah", "🐜 Semut", "🦋 Kupu-kupu", "🐞 Kumbang"], jawab: "🐝 Lebah" },
+        { tanya: "Hewan apa yang berjalan sangat lambat dengan tempurung?", gambar: "🐌", opsi: ["🐢 Kura-kura", "🐆 Cheetah", "🐎 Kuda", "🐇 Kelinci"], jawab: "🐢 Kura-kura" },
+        { tanya: "Hewan apa yang punya bulu belang hitam putih?", gambar: "🦓", opsi: ["🦓 Zebra", "🐘 Gajah", "🐷 Babi", "🐸 Katak"], jawab: "🦓 Zebra" },
+        { tanya: "Hewan apa yang suka melompat di kolam?", gambar: "🪷", opsi: ["🐸 Katak", "🐍 Ular", "🐫 Unta", "🐧 Penguin"], jawab: "🐸 Katak" },
+        { tanya: "Hewan apa yang dijuluki Raja Hutan?", gambar: "👑", opsi: ["🦁 Singa", "🐑 Domba", "🦆 Bebek", "🐭 Tikus"], jawab: "🦁 Singa" }
+      ]
+    },
+    m04: {
+      ikon: "🔺", judul: "4. Bentuk Benda",
+      soal: [
+        { tanya: "Bola sepak bentuknya seperti apa?", gambar: "⚽", opsi: ["⭕ Lingkaran", "⬛ Kotak", "🔺 Segitiga", "⭐ Bintang"], jawab: "⭕ Lingkaran" },
+        { tanya: "Potongan pizza bentuknya seperti apa?", gambar: "🍕", opsi: ["⭕ Lingkaran", "🔺 Segitiga", "⬛ Kotak", "🌙 Bulan"], jawab: "🔺 Segitiga" },
+        { tanya: "Kotak kado ini bentuknya apa?", gambar: "🎁", opsi: ["🔺 Segitiga", "⬛ Kotak", "⭕ Lingkaran", "❤️ Hati"], jawab: "⬛ Kotak" },
+        { tanya: "Benda mana yang berbentuk bintang?", gambar: "✨", opsi: ["⭐ Bintang", "🍎 Apel", "📚 Buku", "✏️ Pensil"], jawab: "⭐ Bintang" },
+        { tanya: "Roda sepeda bentuknya apa?", gambar: "🚲", opsi: ["⬛ Kotak", "⭕ Lingkaran", "🔺 Segitiga", "💎 Berlian"], jawab: "⭕ Lingkaran" },
+        { tanya: "Atap rumah biasanya berbentuk apa?", gambar: "🏠", opsi: ["🔺 Segitiga", "⭕ Lingkaran", "🌙 Bulan Sabit", "⭐ Bintang"], jawab: "🔺 Segitiga" },
+        { tanya: "Papan catur dan dadu berbentuk apa?", gambar: "🎲", opsi: ["⬛ Kotak", "⭕ Lingkaran", "🔺 Segitiga", "❤️ Hati"], jawab: "⬛ Kotak" },
+        { tanya: "Donat ini bentuknya seperti apa?", gambar: "🍩", opsi: ["⭕ Lingkaran", "🔺 Segitiga", "⬛ Kotak", "💎 Berlian"], jawab: "⭕ Lingkaran" },
+        { tanya: "Simbol cinta ini berbentuk apa?", gambar: "❤️", opsi: ["❤️ Hati", "⬛ Kotak", "🔺 Segitiga", "⭕ Lingkaran"], jawab: "❤️ Hati" },
+        { tanya: "Jam dinding bulat berbentuk apa?", gambar: "🕒", opsi: ["⭕ Lingkaran", "🔺 Segitiga", "⬛ Kotak", "⭐ Bintang"], jawab: "⭕ Lingkaran" }
+      ]
+    },
+    m05: {
+      ikon: "🍎", judul: "5. Buah-buahan",
+      soal: [
+        { tanya: "Buah apa yang kulitnya berduri dan harum?", gambar: "🤔", opsi: ["🍍 Nanas", "🍌 Pisang", "🍇 Anggur", "🍎 Apel"], jawab: "🍍 Nanas" },
+        { tanya: "Buah mana yang kesukaan monyet?", gambar: "🐒", opsi: ["🍌 Pisang", "🍋 Lemon", "🍒 Ceri", "🥝 Kiwi"], jawab: "🍌 Pisang" },
+        { tanya: "Buah apa yang besar, hijau di luar, merah di dalam?", gambar: "☀️", opsi: ["🍉 Semangka", "🍓 Stroberi", "🍐 Pir", "🥭 Mangga"], jawab: "🍉 Semangka" },
+        { tanya: "Buah mana yang rasanya asam dan berwarna kuning?", gambar: "😖", opsi: ["🍋 Lemon", "🍉 Semangka", "🍈 Melon", "🍌 Pisang"], jawab: "🍋 Lemon" },
+        { tanya: "Buah kecil berwarna ungu yang bergerombol?", gambar: "🍇", opsi: ["🍇 Anggur", "🥥 Kelapa", "🍍 Nanas", "🍎 Apel"], jawab: "🍇 Anggur" },
+        { tanya: "Buah apa yang airnya segar diminum di pantai?", gambar: "🏝️", opsi: ["🥥 Kelapa", "🍓 Stroberi", "🍒 Ceri", "🍎 Apel"], jawab: "🥥 Kelapa" },
+        { tanya: "Buah kecil merah yang sering ada di atas kue?", gambar: "🎂", opsi: ["🍒 Ceri", "🍉 Semangka", "🍈 Melon", "🍍 Nanas"], jawab: "🍒 Ceri" },
+        { tanya: "Buah apa yang berwarna oranye dan kaya vitamin C?", gambar: "🧃", opsi: ["🍊 Jeruk", "🍇 Anggur", "🍌 Pisang", "🥝 Kiwi"], jawab: "🍊 Jeruk" },
+        { tanya: "Buah mana yang kulitnya cokelat berbulu dan dalamnya hijau?", gambar: "🥝", opsi: ["🥝 Kiwi", "🍎 Apel", "🍋 Lemon", "🍐 Pir"], jawab: "🥝 Kiwi" },
+        { tanya: "Buah apa yang rasanya manis dan warnanya merah berbintik?", gambar: "🍓", opsi: ["🍓 Stroberi", "🍋 Lemon", "🥥 Kelapa", "🍍 Nanas"], jawab: "🍓 Stroberi" }
+      ]
+    },
+    m06: {
+      ikon: "🥕", judul: "6. Sayur Sehat",
+      soal: [
+        { tanya: "Sayuran berwarna oranye kesukaan kelinci?", gambar: "🐰", opsi: ["🥕 Wortel", "🥦 Brokoli", "🌽 Jagung", "🍅 Tomat"], jawab: "🥕 Wortel" },
+        { tanya: "Sayuran hijau yang bentuknya seperti pohon kecil?", gambar: "🌳", opsi: ["🥦 Brokoli", "🥔 Kentang", "🧅 Bawang", "🌶️ Cabai"], jawab: "🥦 Brokoli" },
+        { tanya: "Sayuran yang bijinya berwarna kuning dan manis?", gambar: "🍿", opsi: ["🌽 Jagung", "🍆 Terong", "🥒 Timun", "🥬 Sawi"], jawab: "🌽 Jagung" },
+        { tanya: "Mana yang rasanya sangat pedas?", gambar: "🔥", opsi: ["🌶️ Cabai", "🥕 Wortel", "🥔 Kentang", "🥒 Timun"], jawab: "🌶️ Cabai" },
+        { tanya: "Sayuran bulat merah yang kaya vitamin?", gambar: "🥗", opsi: ["🍅 Tomat", "🌽 Jagung", "🥦 Brokoli", "🍄 Jamur"], jawab: "🍅 Tomat" },
+        { tanya: "Sayuran panjang berwarna ungu?", gambar: "🍆", opsi: ["🍆 Terong", "🥕 Wortel", "🥔 Kentang", "🧅 Bawang"], jawab: "🍆 Terong" },
+        { tanya: "Sayuran hijau panjang yang segar untuk lalapan?", gambar: "🥒", opsi: ["🥒 Timun", "🌶️ Cabai", "🌽 Jagung", "🍅 Tomat"], jawab: "🥒 Timun" },
+        { tanya: "Umbi berwarna cokelat yang enak digoreng?", gambar: "🍟", opsi: ["🥔 Kentang", "🥦 Brokoli", "🥬 Sawi", "🍄 Jamur"], jawab: "🥔 Kentang" },
+        { tanya: "Bentuknya seperti payung kecil yang tumbuh di tempat lembap?", gambar: "☂️", opsi: ["🍄 Jamur", "🌽 Jagung", "🥕 Wortel", "🍅 Tomat"], jawab: "🍄 Jamur" },
+        { tanya: "Bumbu dapur yang bisa membuat mata pedih saat diiris?", gambar: "😢", opsi: ["🧅 Bawang", "🥒 Timun", "🥔 Kentang", "🥦 Brokoli"], jawab: "🧅 Bawang" }
+      ]
+    },
+    m07: {
+      ikon: "🚗", judul: "7. Kendaraan",
+      soal: [
+        { tanya: "Kendaraan apa yang terbang di langit?", gambar: "☁️", opsi: ["✈️ Pesawat", "🚢 Kapal", "🚂 Kereta", "🚲 Sepeda"], jawab: "✈️ Pesawat" },
+        { tanya: "Kendaraan apa yang berlayar di laut?", gambar: "🌊", opsi: ["🚢 Kapal Laut", "🚗 Mobil", "🛵 Motor", "🚌 Bus"], jawab: "🚢 Kapal Laut" },
+        { tanya: "Kendaraan panjang yang berjalan di atas rel?", gambar: "🛤️", opsi: ["🚂 Kereta Api", "🚁 Helikopter", "🚜 Traktor", "🚕 Taksi"], jawab: "🚂 Kereta Api" },
+        { tanya: "Kendaraan roda dua yang dikayuh dengan kaki?", gambar: "🦶", opsi: ["🚲 Sepeda", "🚌 Bus", "🚑 Ambulans", "🚒 Pemadam"], jawab: "🚲 Sepeda" },
+        { tanya: "Mobil apa yang memadamkan api kebakaran?", gambar: "🔥", opsi: ["🚒 Pemadam", "🚓 Polisi", "🚕 Taksi", "🚚 Truk"], jawab: "🚒 Pemadam" },
+        { tanya: "Kendaraan yang membawa orang sakit ke rumah sakit?", gambar: "🏥", opsi: ["🚑 Ambulans", "🚌 Bus Sekolah", "🚜 Traktor", "🛵 Skuter"], jawab: "🚑 Ambulans" },
+        { tanya: "Kendaraan udara yang punya baling-baling di atasnya?", gambar: "🚁", opsi: ["🚁 Helikopter", "🚢 Kapal", "🚂 Kereta", "🚗 Mobil"], jawab: "🚁 Helikopter" },
+        { tanya: "Kendaraan besar yang mengangkut banyak penumpang?", gambar: "🚏", opsi: ["🚌 Bus", "🚲 Sepeda", "🛵 Motor", "🛹 Papan Luncur"], jawab: "🚌 Bus" },
+        { tanya: "Kendaraan yang dipakai bapak polisi berpatroli?", gambar: "🚨", opsi: ["🚓 Mobil Polisi", "🚜 Traktor", "🚢 Perahu", "🚑 Ambulans"], jawab: "🚓 Mobil Polisi" },
+        { tanya: "Kendaraan luar angkasa yang terbang ke bulan?", gambar: "🌙", opsi: ["🚀 Roket", "🚌 Bus", "🚲 Sepeda", "🚂 Kereta"], jawab: "🚀 Roket" }
+      ]
+    },
+    m08: {
+      ikon: "🔤", judul: "8. Huruf Awal",
+      soal: [
+        { tanya: "Huruf depan dari kata APEL adalah?", gambar: "🍎", opsi: ["Huruf A", "Huruf B", "Huruf C", "Huruf D"], jawab: "Huruf A" },
+        { tanya: "Huruf depan dari kata BOLA adalah?", gambar: "⚽", opsi: ["Huruf B", "Huruf K", "Huruf M", "Huruf S"], jawab: "Huruf B" },
+        { tanya: "Huruf depan dari kata IKAN adalah?", gambar: "🐟", opsi: ["Huruf I", "Huruf U", "Huruf E", "Huruf O"], jawab: "Huruf I" },
+        { tanya: "Huruf depan dari kata KUDA adalah?", gambar: "🐴", opsi: ["Huruf K", "Huruf G", "Huruf R", "Huruf T"], jawab: "Huruf K" },
+        { tanya: "Huruf depan dari kata SAPI adalah?", gambar: "🐄", opsi: ["Huruf S", "Huruf P", "Huruf L", "Huruf N"], jawab: "Huruf S" },
+        { tanya: "Huruf depan dari kata GAJAH adalah?", gambar: "🐘", opsi: ["Huruf G", "Huruf J", "Huruf H", "Huruf B"], jawab: "Huruf G" },
+        { tanya: "Huruf depan dari kata MOBIL adalah?", gambar: "🚗", opsi: ["Huruf M", "Huruf N", "Huruf W", "Huruf R"], jawab: "Huruf M" },
+        { tanya: "Huruf depan dari kata RUMAH adalah?", gambar: "🏠", opsi: ["Huruf R", "Huruf L", "Huruf P", "Huruf T"], jawab: "Huruf R" },
+        { tanya: "Huruf depan dari kata TOPI adalah?", gambar: "🧢", opsi: ["Huruf T", "Huruf D", "Huruf P", "Huruf K"], jawab: "Huruf T" },
+        { tanya: "Huruf depan dari kata ULAR adalah?", gambar: "🐍", opsi: ["Huruf U", "Huruf A", "Huruf I", "Huruf O"], jawab: "Huruf U" }
+      ]
+    },
+    m09: {
+      ikon: "👁️", judul: "9. Anggota Tubuh",
+      soal: [
+        { tanya: "Kita melihat pemandangan menggunakan apa?", gambar: "👀", opsi: ["👁️ Mata", "👂 Telinga", "👃 Hidung", "👄 Mulut"], jawab: "👁️ Mata" },
+        { tanya: "Kita mendengarkan musik menggunakan apa?", gambar: "🎵", opsi: ["👂 Telinga", "👁️ Mata", "✋ Tangan", "🦶 Kaki"], jawab: "👂 Telinga" },
+        { tanya: "Kita mencium bau harum bunga dengan apa?", gambar: "🌸", opsi: ["👃 Hidung", "👄 Mulut", "👂 Telinga", "👁️ Mata"], jawab: "👃 Hidung" },
+        { tanya: "Kita berjalan dan berlari menggunakan apa?", gambar: "🏃", opsi: ["🦶 Kaki", "✋ Tangan", "👃 Hidung", "👂 Telinga"], jawab: "🦶 Kaki" },
+        { tanya: "Kita menulis dan memegang pensil dengan apa?", gambar: "✏️", opsi: ["✋ Tangan", "🦶 Kaki", "👁️ Mata", "👄 Mulut"], jawab: "✋ Tangan" },
+        { tanya: "Kita mengunyah makanan menggunakan apa?", gambar: "🍎", opsi: ["🦷 Gigi", "👃 Hidung", "👂 Telinga", "👁️ Mata"], jawab: "🦷 Gigi" },
+        { tanya: "Bagian tubuh di atas kepala yang disisir rapi?", gambar: "💇", opsi: ["🦱 Rambut", "🦶 Kaki", "✋ Tangan", "🦵 Lutut"], jawab: "🦱 Rambut" },
+        { tanya: "Kita merasakan manis dan asin menggunakan apa?", gambar: "🍭", opsi: ["👅 Lidah", "👂 Telinga", "👃 Hidung", "👁️ Mata"], jawab: "👅 Lidah" },
+        { tanya: "Ada berapa jumlah jari di satu tangan kita?", gambar: "✋", opsi: ["5 Jari", "2 Jari", "10 Jari", "3 Jari"], jawab: "5 Jari" },
+        { tanya: "Ada berapa jumlah mata kita?", gambar: "😊", opsi: ["2 Mata", "1 Mata", "4 Mata", "5 Mata"], jawab: "2 Mata" }
+      ]
+    },
+    m10: {
+      ikon: "👨‍👩‍👧‍👦", judul: "10. Keluarga",
+      soal: [
+        { tanya: "Siapa yang melahirkan dan merawat kita?", gambar: "👩", opsi: ["👩 Ibu", "👴 Kakek", "👦 Adik", "👮 Polisi"], jawab: "👩 Ibu" },
+        { tanya: "Orang tua laki-laki kita disebut siapa?", gambar: "👨", opsi: ["👨 Ayah", "👵 Nenek", "👧 Kakak", "👶 Bayi"], jawab: "👨 Ayah" },
+        { tanya: "Ayah dari ayah atau ibu kita disebut siapa?", gambar: "👴", opsi: ["👴 Kakek", "👦 Adik", "👨 Paman", "👶 Bayi"], jawab: "👴 Kakek" },
+        { tanya: "Ibu dari ayah atau ibu kita disebut siapa?", gambar: "👵", opsi: ["👵 Nenek", "👧 Kakak", "👩 Bibi", "👶 Bayi"], jawab: "👵 Nenek" },
+        { tanya: "Saudara kita yang usianya lebih kecil disebut?", gambar: "👶", opsi: ["👶 Adik", "👴 Kakek", "👵 Nenek", "👨 Ayah"], jawab: "👶 Adik" },
+        { tanya: "Saudara kita yang usianya lebih besar disebut?", gambar: "👧", opsi: ["👧 Kakak", "👶 Bayi", "👴 Kakek", "👵 Nenek"], jawab: "👧 Kakak" },
+        { tanya: "Saudara laki-laki dari ayah atau ibu disebut?", gambar: "👨", opsi: ["👨 Paman", "👵 Nenek", "👶 Adik", "👩 Bibi"], jawab: "👨 Paman" },
+        { tanya: "Saudara perempuan dari ayah atau ibu disebut?", gambar: "👩", opsi: ["👩 Bibi", "👴 Kakek", "👦 Kakak", "👨 Paman"], jawab: "👩 Bibi" },
+        { tanya: "Dengan orang tua kita harus selalu?", gambar: "❤️", opsi: ["🤗 Sayang & Hormat", "😡 Membentak", "🏃 Kabur", "🤥 Berbohong"], jawab: "🤗 Sayang & Hormat" },
+        { tanya: "Tempat tinggal berkumpulnya keluarga disebut?", gambar: "🏡", opsi: ["🏠 Rumah", "🏥 Rumah Sakit", "🏪 Toko", "🚏 Halte"], jawab: "🏠 Rumah" }
+      ]
+    },
+    m11: {
+      ikon: "👩‍⚕️", judul: "11. Profesi",
+      soal: [
+        { tanya: "Siapa yang mengobati orang sakit di rumah sakit?", gambar: "🏥", opsi: ["👩‍⚕️ Dokter", "👨‍🍳 Koki", "👮 Polisi", "👨‍🌾 Petani"], jawab: "👩‍⚕️ Dokter" },
+        { tanya: "Siapa yang mengajar anak-anak di sekolah?", gambar: "🏫", opsi: ["👩‍🏫 Guru", "👨‍🚒 Pemadam", "👨‍✈️ Pilot", "👷 Tukang"], jawab: "👩‍🏫 Guru" },
+        { tanya: "Siapa yang menerbangkan pesawat terbang?", gambar: "✈️", opsi: ["👨‍✈️ Pilot", "👨‍🍳 Koki", "👮 Polisi", "👨‍🌾 Petani"], jawab: "👨‍✈️ Pilot" },
+        { tanya: "Siapa yang memasak makanan enak di restoran?", gambar: "🍳", opsi: ["👨‍🍳 Koki", "👩‍⚕️ Dokter", "👩‍🏫 Guru", "👨‍🚒 Pemadam"], jawab: "👨‍🍳 Koki" },
+        { tanya: "Siapa yang menanam padi di sawah?", gambar: "🌾", opsi: ["👨‍🌾 Petani", "👨‍✈️ Pilot", "👮 Polisi", "👩‍⚕️ Dokter"], jawab: "👨‍🌾 Petani" },
+        { tanya: "Siapa yang mengatur lalu lintas di jalan raya?", gambar: "🚦", opsi: ["👮 Polisi", "👨‍🍳 Koki", "👨‍🎨 Pelukis", "👩‍⚕️ Dokter"], jawab: "👮 Polisi" },
+        { tanya: "Siapa yang bertugas memadamkan api kebakaran?", gambar: "🔥", opsi: ["👨‍🚒 Pemadam", "👨‍✈️ Pilot", "👩‍🏫 Guru", "👨‍🌾 Petani"], jawab: "👨‍🚒 Pemadam" },
+        { tanya: "Siapa yang menangkap ikan di laut?", gambar: "⛵", opsi: ["🎣 Nelayan", "👮 Polisi", "👩‍🏫 Guru", "👨‍🍳 Koki"], jawab: "🎣 Nelayan" },
+        { tanya: "Siapa yang mengemudikan kapal laut besar?", gambar: "🚢", opsi: ["⚓ Nahkoda", "👨‍✈️ Pilot", "👨‍🌾 Petani", "👩‍⚕️ Dokter"], jawab: "⚓ Nahkoda" },
+        { tanya: "Siapa yang membangun rumah dan gedung?", gambar: "🧱", opsi: ["👷 Tukang Bangunan", "👨‍🍳 Koki", "👩‍🏫 Guru", "👮 Polisi"], jawab: "👷 Tukang Bangunan" }
+      ]
+    },
+    m12: {
+      ikon: "☀️", judul: "12. Cuaca & Alam",
+      soal: [
+        { tanya: "Benda langit apa yang bersinar terang di siang hari?", gambar: "🌤️", opsi: ["☀️ Matahari", "🌙 Bulan", "⭐ Bintang", "☁️ Awan"], jawab: "☀️ Matahari" },
+        { tanya: "Apa yang muncul di langit saat malam hari?", gambar: "🌃", opsi: ["🌙 Bulan & Bintang", "☀️ Matahari", "🌈 Pelangi", "🌤️ Cerah"], jawab: "🌙 Bulan & Bintang" },
+        { tanya: "Saat air turun dari langit, cuaca sedang apa?", gambar: "☔", opsi: ["🌧️ Hujan", "☀️ Panas", "🌬️ Berangin", "❄️ Salju"], jawab: "🌧️ Hujan" },
+        { tanya: "Lengkungan warna-warni setelah hujan disebut?", gambar: "🌦️", opsi: ["🌈 Pelangi", "⚡ Petir", "☁️ Awan", "🌙 Bulan"], jawab: "🌈 Pelangi" },
+        { tanya: "Tempat tinggal ikan-ikan yang airnya luas sekali?", gambar: "🐠", opsi: ["🌊 Laut", "⛰️ Gunung", "🏜️ Gurun", "🌲 Hutan"], jawab: "🌊 Laut" },
+        { tanya: "Suara menggelegar di langit saat hujan deras?", gambar: "⛈️", opsi: ["⚡ Petir", "🌈 Pelangi", "☀️ Matahari", "🌸 Bunga"], jawab: "⚡ Petir" },
+        { tanya: "Tempat banyak pohon tinggi dan hewan liar hidup?", gambar: "🌳", opsi: ["🌲 Hutan", "🌊 Laut", "🏙️ Kota", "🏜️ Gurun"], jawab: "🌲 Hutan" },
+        { tanya: "Gunung yang tinggi sekali puncaknya dekat dengan?", gambar: "⛰️", opsi: ["☁️ Awan", "🐟 Ikan", "🚢 Kapal", "🪸 Karang"], jawab: "☁️ Awan" },
+        { tanya: "Butiran putih dingin yang turun di negara musim dingin?", gambar: "⛄", opsi: ["❄️ Salju", "🔥 Api", "🏜️ Pasir", "🍃 Daun"], jawab: "❄️ Salju" },
+        { tanya: "Kumpulan putih lembut yang melayang di langit?", gambar: "🌤️", opsi: ["☁️ Awan", "🪨 Batu", "🪵 Kayu", "🌊 Ombak"], jawab: "☁️ Awan" }
+      ]
+    },
+    m13: {
+      ikon: "👗", judul: "13. Pakaian",
+      soal: [
+        { tanya: "Apa yang dipakai di kepala agar tidak kepanasan?", gambar: "☀️", opsi: ["🧢 Topi", "👟 Sepatu", "🧤 Sarung Tangan", "🧦 Kaus Kaki"], jawab: "🧢 Topi" },
+        { tanya: "Apa yang dipakai di kaki sebelum memakai sepatu?", gambar: "👟", opsi: ["🧦 Kaus Kaki", "🧢 Topi", "🧣 Syal", "👕 Baju"], jawab: "🧦 Kaus Kaki" },
+        { tanya: "Apa yang kita pakai saat cuaca dingin?", gambar: "🥶", opsi: ["🧥 Jaket", "🩳 Celana Pendek", "🩴 Sandal", "🕶️ Kacamata"], jawab: "🧥 Jaket" },
+        { tanya: "Apa yang digunakan agar tidak basah saat hujan?", gambar: "🌧️", opsi: ["☂️ Payung", "🧢 Topi", "🎒 Tas", "👟 Sepatu"], jawab: "☂️ Payung" },
+        { tanya: "Apa yang dipakai di mata saat silau matahari?", gambar: "😎", opsi: ["🕶️ Kacamata", "🧢 Topi", "🧣 Syal", "🧤 Sarung Tangan"], jawab: "🕶️ Kacamata" },
+        { tanya: "Apa yang dipakai di kaki saat pergi ke sekolah?", gambar: "🏫", opsi: ["👟 Sepatu", "🧢 Topi", "🧤 Sarung Tangan", "🧣 Syal"], jawab: "👟 Sepatu" },
+        { tanya: "Apa yang dipakai di badan bagian atas?", gambar: "👕", opsi: ["👕 Baju", "👟 Sepatu", "🧦 Kaus Kaki", "🧢 Topi"], jawab: "👕 Baju" },
+        { tanya: "Apa yang dipakai di pinggang agar celana tidak kedodoran?", gambar: "👖", opsi: ["🪢 Ikat Pinggang", "🧢 Topi", "🕶️ Kacamata", "🧦 Kaus Kaki"], jawab: "🪢 Ikat Pinggang" },
+        { tanya: "Apa yang dipakai anak perempuan yang berbentuk terusan?", gambar: "👗", opsi: ["👗 Gaun / Rok", "🧢 Topi", "👟 Sepatu", "🧤 Sarung Tangan"], jawab: "👗 Gaun / Rok" },
+        { tanya: "Apa yang dipakai di tangan saat udara sangat dingin?", gambar: "❄️", opsi: ["🧤 Sarung Tangan", "🧦 Kaus Kaki", "👟 Sepatu", "🧢 Topi"], jawab: "🧤 Sarung Tangan" }
+      ]
+    },
+    m14: {
+      ikon: "🍽️", judul: "14. Alat Makan",
+      soal: [
+        { tanya: "Kita makan nasi menggunakan alat apa?", gambar: "🍚", opsi: ["🥄 Sendok", "🔪 Pisau", "🧹 Sapu", "✏️ Pensil"], jawab: "🥄 Sendok" },
+        { tanya: "Tempat untuk menaruh nasi dan lauk disebut?", gambar: "🍛", opsi: ["🍽️ Piring", "🥛 Gelas", "🥣 Teko", "🍳 Wajan"], jawab: "🍽️ Piring" },
+        { tanya: "Kita minum air putih menggunakan apa?", gambar: "💧", opsi: ["🥛 Gelas", "🍽️ Piring", "🍴 Garpu", "🥄 Sendok"], jawab: "🥛 Gelas" },
+        { tanya: "Tempat makan sayur berkuah atau sup?", gambar: "🍜", opsi: ["🥣 Mangkuk", "🥛 Gelas", "🍽️ Piring Datar", "🍶 Botol"], jawab: "🥣 Mangkuk" },
+        { tanya: "Alat makan yang ujungnya bergigi seperti sisir?", gambar: "🍝", opsi: ["🍴 Garpu", "🥄 Sendok", "🥤 Sedotan", "🥣 Mangkuk"], jawab: "🍴 Garpu" },
+        { tanya: "Alat untuk menyedot minuman dari gelas?", gambar: "🧃", opsi: ["🥤 Sedotan", "🍴 Garpu", "🍽️ Piring", "🥄 Sendok"], jawab: "🥤 Sedotan" },
+        { tanya: "Tempat membawa air minum saat pergi ke sekolah?", gambar: "🎒", opsi: ["🍶 Botol Minum", "🍽️ Piring", "🍳 Wajan", "🥣 Mangkuk"], jawab: "🍶 Botol Minum" },
+        { tanya: "Tempat membawa nasi dan lauk ke sekolah?", gambar: "🍱", opsi: ["🍱 Kotak Bekal", "🥛 Gelas", "🥄 Sendok", "🥤 Sedotan"], jawab: "🍱 Kotak Bekal" },
+        { tanya: "Alat tajam di dapur yang hanya boleh dipakai orang dewasa?", gambar: "⚠️", opsi: ["🔪 Pisau", "🥄 Sendok", "🥤 Sedotan", "🍽️ Piring"], jawab: "🔪 Pisau" },
+        { tanya: "Untuk membersihkan mulut setelah makan kita pakai?", gambar: "😋", opsi: ["🧻 Tisu / Serbet", "👟 Sepatu", "🧹 Sapu", "📚 Buku"], jawab: "🧻 Tisu / Serbet" }
+      ]
+    },
+    m15: {
+      ikon: "🪥", judul: "15. Kebersihan Diri",
+      soal: [
+        { tanya: "Alat untuk membersihkan gigi agar tidak berlubang?", gambar: "😁", opsi: ["🪥 Sikat Gigi", "🪮 Sisir", "🧼 Sabun", "🧽 Spons"], jawab: "🪥 Sikat Gigi" },
+        { tanya: "Apa yang dipakai saat mandi agar badan wangi?", gambar: "🚿", opsi: ["🧼 Sabun", "🪥 Pasta Gigi", "🧴 Losion", "🧻 Tisu"], jawab: "🧼 Sabun" },
+        { tanya: "Alat untuk merapikan rambut setelah mandi?", gambar: "💇", opsi: ["🪮 Sisir", "🪥 Sikat Gigi", "🧼 Sabun", "✂️ Gunting"], jawab: "🪮 Sisir" },
+        { tanya: "Kita membuang sampah harus di mana?", gambar: "🍌", opsi: ["🗑️ Tempat Sampah", "🌊 Sungai", "🛣️ Jalan Raya", "🛋️ Bawah Sofa"], jawab: "🗑️ Tempat Sampah" },
+        { tanya: "Sebelum makan kita wajib mencuci apa?", gambar: "🍽️", opsi: ["🧼 Cuci Tangan", "👟 Cuci Sepatu", "🚗 Cuci Mobil", "🎒 Cuci Tas"], jawab: "🧼 Cuci Tangan" },
+        { tanya: "Apa yang dipakai untuk mengeringkan badan setelah mandi?", gambar: "🛁", opsi: ["🧣 Handuk", "🧻 Kertas", "🍃 Daun", "👟 Sepatu"], jawab: "🧣 Handuk" },
+        { tanya: "Apa yang dipakai untuk mencuci rambut saat keramas?", gambar: "🫧", opsi: ["🧴 Sampo", "🪥 Pasta Gigi", "🍯 Madu", "🥛 Susu"], jawab: "🧴 Sampo" },
+        { tanya: "Alat untuk membersihkan lantai rumah yang kotor?", gambar: "🏠", opsi: ["🧹 Sapu", "🪥 Sikat Gigi", "🪮 Sisir", "🥄 Sendok"], jawab: "🧹 Sapu" },
+        { tanya: "Kuku yang panjang dan kotor harus segera?", gambar: "💅", opsi: ["✂️ Dipotong", "🎨 Dicat", "😋 Digigit", "🙈 Disembunyikan"], jawab: "✂️ Dipotong" },
+        { tanya: "Mandi sebaiknya dilakukan berapa kali sehari?", gambar: "🚿", opsi: ["2 Kali Sehari", "1 Kali Sebulan", "Tidak Pernah", "1 Kali Setahun"], jawab: "2 Kali Sehari" }
+      ]
+    },
+    m16: {
+      ikon: "📏", judul: "16. Besar & Kecil",
+      soal: [
+        { tanya: "Mana hewan yang badannya PALING BESAR?", gambar: "⚖️", opsi: ["🐘 Gajah", "🐭 Tikus", "🐜 Semut", "🐱 Kucing"], jawab: "🐘 Gajah" },
+        { tanya: "Mana hewan yang tubuhnya PALING KECIL?", gambar: "🔍", opsi: ["🐜 Semut", "🦒 Jerapah", "🐄 Sapi", "🐎 Kuda"], jawab: "🐜 Semut" },
+        { tanya: "Mana benda yang ukurannya PALING BESAR?", gambar: "🌍", opsi: ["🏠 Rumah", "🍎 Apel", "✏️ Pensil", "🔑 Kunci"], jawab: "🏠 Rumah" },
+        { tanya: "Mana kendaraan yang PALING PANJANG?", gambar: "🛣️", opsi: ["🚂 Kereta Api", "🚲 Sepeda", "🛵 Motor", "🚗 Mobil"], jawab: "🚂 Kereta Api" },
+        { tanya: "Mana pohon yang PALING TINGGI?", gambar: "🌿", opsi: ["🌴 Pohon Kelapa", "🌱 Rumput", "🌷 Bunga Tulip", "🍄 Jamur"], jawab: "🌴 Pohon Kelapa" },
+        { tanya: "Mana hewan air yang PALING BESAR?", gambar: "🌊", opsi: ["🐋 Ikan Paus", "🦐 Udang", "🐟 Ikan Teri", "🦀 Kepiting"], jawab: "🐋 Ikan Paus" },
+        { tanya: "Mana bola yang ukurannya PALING KECIL?", gambar: "🎾", opsi: ["🏓 Bola Pingpong", "⚽ Bola Sepak", "🏀 Bola Basket", "🏐 Bola Voli"], jawab: "🏓 Bola Pingpong" },
+        { tanya: "Mana kendaraan yang PALING BESAR?", gambar: "🚦", opsi: ["🚌 Bus Besar", "🚲 Sepeda", "🛵 Motor", "🛴 Skuter"], jawab: "🚌 Bus Besar" },
+        { tanya: "Mana buah yang ukurannya PALING BESAR?", gambar: "🧺", opsi: ["🍉 Semangka", "🍒 Ceri", "🍇 Anggur", "🍓 Stroberi"], jawab: "🍉 Semangka" },
+        { tanya: "Mana benda yang ukurannya PALING KECIL?", gambar: "🎒", opsi: ["🔑 Kunci", "🛏️ Kasur", "🚪 Pintu", "🪑 Meja"], jawab: "🔑 Kunci" }
+      ]
+    },
+    m17: {
+      ikon: "😊", judul: "17. Perasaan",
+      soal: [
+        { tanya: "Wajah seperti apa kalau sedang senang?", gambar: "🎁", opsi: ["😊 Tersenyum", "😢 Menangis", "😡 Marah", "😱 Takut"], jawab: "😊 Tersenyum" },
+        { tanya: "Wajah seperti apa kalau terjatuh dan sakit?", gambar: "🩹", opsi: ["😢 Menangis", "😄 Tertawa", "😎 Keren", "😴 Mengantuk"], jawab: "😢 Menangis" },
+        { tanya: "Kalau sudah malam dan waktunya tidur, kita merasa?", gambar: "🛏️", opsi: ["😴 Mengantuk", "😡 Marah", "🥳 Senang", "😲 Kaget"], jawab: "😴 Mengantuk" },
+        { tanya: "Wajah seperti apa kalau mendapat hadiah ulang tahun?", gambar: "🎂", opsi: ["🥳 Gembira", "😭 Sedih", "🤢 Mual", "😠 Cemberut"], jawab: "🥳 Gembira" },
+        { tanya: "Kalau mainan kita dirusak teman, kita jangan?", gambar: "🧸", opsi: ["😡 Marah-marah", "😊 Sabar", "🤝 Memaafkan", "🗣️ Bicara Baik"], jawab: "😡 Marah-marah" },
+        { tanya: "Kalau melihat teman sedang sedih, kita harus?", gambar: "🤗", opsi: ["🤗 Menghibur", "😆 Menertawakan", "😡 Memarahi", "🏃 Meninggalkan"], jawab: "🤗 Menghibur" },
+        { tanya: "Kalau mendengar suara petir yang keras kita merasa?", gambar: "⚡", opsi: ["😨 Kaget / Takut", "😴 Mengantuk", "😋 Lapar", "🥳 Pesta"], jawab: "😨 Kaget / Takut" },
+        { tanya: "Perut berbunyi kruyuk-kruyuk tandanya kita?", gambar: "🍚", opsi: ["😋 Lapar", "😴 Ngantuk", "😡 Marah", "🥶 Kedinginan"], jawab: "😋 Lapar" },
+        { tanya: "Tenggorokan kering setelah berlari tandanya kita?", gambar: "💧", opsi: ["🥤 Haus", "😴 Ngantuk", "😨 Takut", "😭 Sedih"], jawab: "🥤 Haus" },
+        { tanya: "Saat bermain bersama teman wajah kita harus?", gambar: "🛝", opsi: ["😄 Ceria", "😠 Cemberut", "😭 Menangis", "😡 Galak"], jawab: "😄 Ceria" }
+      ]
+    },
+    m18: {
+      ikon: "🔊", judul: "18. Suara Hewan",
+      soal: [
+        { tanya: "Hewan apa yang bunyinya 'Meong... meong'?", gambar: "🎵", opsi: ["🐱 Kucing", "🐶 Anjing", "🐮 Sapi", "🐔 Ayam"], jawab: "🐱 Kucing" },
+        { tanya: "Hewan apa yang bunyinya 'Moooo...'?", gambar: "🥛", opsi: ["🐮 Sapi", "🐱 Kucing", "🦆 Bebek", "🐸 Katak"], jawab: "🐮 Sapi" },
+        { tanya: "Hewan apa yang bunyinya 'Kukuruyuk!' di pagi hari?", gambar: "🌅", opsi: ["🐓 Ayam Jago", "🐟 Ikan", "🐢 Kura-kura", "🐰 Kelinci"], jawab: "🐓 Ayam Jago" },
+        { tanya: "Hewan apa yang bunyinya 'Kwek... kwek...'?", gambar: "🌊", opsi: ["🦆 Bebek", "🦁 Singa", "🐘 Gajah", "🐒 Monyet"], jawab: "🦆 Bebek" },
+        { tanya: "Hewan apa yang bunyinya 'Guk... guk...'?", gambar: "🦴", opsi: ["🐶 Anjing", "🐑 Domba", "🐴 Kuda", "🐍 Ular"], jawab: "🐶 Anjing" },
+        { tanya: "Hewan apa yang bunyinya 'Mbek... mbek...'?", gambar: "🌿", opsi: ["🐐 Kambing", "🐯 Harimau", "🐟 Ikan", "🐦 Burung"], jawab: "🐐 Kambing" },
+        { tanya: "Hewan apa yang mengaum keras 'Roaarrr!'?", gambar: "👑", opsi: ["🦁 Singa", "🐰 Kelinci", "🐭 Tikus", "🐢 Kura-kura"], jawab: "🦁 Singa" },
+        { tanya: "Hewan apa yang bunyinya 'Krok... krok...' di kolam?", gambar: "🌧️", opsi: ["🐸 Katak", "🐱 Kucing", "🐄 Sapi", "🐎 Kuda"], jawab: "🐸 Katak" },
+        { tanya: "Hewan apa yang mendesis 'Sssss...'?", gambar: "🐍", opsi: ["🐍 Ular", "🐶 Anjing", "🐓 Ayam", "🦆 Bebek"], jawab: "🐍 Ular" },
+        { tanya: "Hewan apa yang bunyinya 'Cuit... cuit...' di pohon?", gambar: "🌳", opsi: ["🐦 Burung", "🐘 Gajah", "🐮 Sapi", "🦁 Singa"], jawab: "🐦 Burung" }
+      ]
+    },
+    m19: {
+      ikon: "🕌", judul: "19. Adab & Sopan Santun",
+      soal: [
+        { tanya: "Jika diberi hadiah oleh teman, kita ucapkan?", gambar: "🎁", opsi: ["🙏 Terima Kasih", "😡 Pergi Sana", "😢 Menangis", "🤐 Diam Saja"], jawab: "🙏 Terima Kasih" },
+        { tanya: "Jika kita melakukan kesalahan, kita harus?", gambar: "😔", opsi: ["🤝 Minta Maaf", "🏃 Lari", "😡 Marah", "🤥 Berbohong"], jawab: "🤝 Minta Maaf" },
+        { tanya: "Jika ingin lewat di depan orang tua, kita ucapkan?", gambar: "🚶", opsi: ["🙇 Permisi", "📢 Minggir!", "🏃 Dorong", "😜 Melet"], jawab: "🙇 Permisi" },
+        { tanya: "Sebelum makan dan minum kita harus?", gambar: "🍚", opsi: ["🤲 Berdoa", "🏃 Berlari", "📺 Menonton TV", "🗣️ Berteriak"], jawab: "🤲 Berdoa" },
+        { tanya: "Jika ingin meminta bantuan, ucapkan kata?", gambar: "🆘", opsi: ["🙏 Tolong", "😡 Cepat!", "🤐 Diam", "😭 Menangis"], jawab: "🙏 Tolong" },
+        { tanya: "Saat berbicara dengan ibu guru suara kita harus?", gambar: "👩‍🏫", opsi: ["😊 Lembut & Sopan", "📢 Berteriak", "😠 Kasar", "😜 Mengejek"], jawab: "😊 Lembut & Sopan" },
+        { tanya: "Setelah selesai bermain, mainan harus kita?", gambar: "🧸", opsi: ["📦 Rapikan Kembali", "🦶 Tendang", "🗑️ Buang", "🙈 Biarkan Berantakan"], jawab: "📦 Rapikan Kembali" },
+        { tanya: "Makan dan minum sebaiknya menggunakan tangan?", gambar: "🍽️", opsi: ["✋ Tangan Kanan", "🦶 Kaki", "👈 Tangan Kiri", "🤪 Siku"], jawab: "✋ Tangan Kanan" },
+        { tanya: "Saat bertemu guru di pagi hari kita ucapkan?", gambar: "🌅", opsi: ["👋 Salam / Selamat Pagi", "🤐 Diam Saja", "🏃 Kabur", "😠 Cemberut"], jawab: "👋 Salam / Selamat Pagi" },
+        { tanya: "Jika melihat teman jatuh, sikap kita sebaiknya?", gambar: "🤝", opsi: ["🤗 Membantu Berdiri", "😆 Menertawakan", "🏃 Pergi", "😡 Memarahi"], jawab: "🤗 Membantu Berdiri" }
+      ]
+    },
+    m20: {
+      ikon: "🇮🇩", judul: "20. Cinta Indonesia",
+      soal: [
+        { tanya: "Apa warna bendera negara kita Indonesia?", gambar: "🇮🇩", opsi: ["🔴⚪ Merah Putih", "🔵🟡 Biru Kuning", "🟢⚪ Hijau Putih", "⚫🔴 Hitam Merah"], jawab: "🔴⚪ Merah Putih" },
+        { tanya: "Apa lambang negara Indonesia?", gambar: "🇮🇩", opsi: ["🦅 Burung Garuda", "🦁 Singa", "🐼 Panda", "🦘 Kanguru"], jawab: "🦅 Burung Garuda" },
+        { tanya: "Apa nama lagu kebangsaan Indonesia?", gambar: "🎶", opsi: ["🎵 Indonesia Raya", "🎵 Balonku", "🎵 Cicak di Dinding", "🎵 Pelangi"], jawab: "🎵 Indonesia Raya" },
+        { tanya: "Ada berapa sila dalam Pancasila?", gambar: "⭐", opsi: ["5 Sila", "2 Sila", "3 Sila", "10 Sila"], jawab: "5 Sila" },
+        { tanya: "Saat upacara bendera sikap kita harus?", gambar: "🫡", opsi: ["🫡 Sikap Sempurna", "🏃 Berlari-lari", "🗣️ Mengobrol", "😴 Tidur"], jawab: "🫡 Sikap Sempurna" },
+        { tanya: "Warna merah pada bendera Indonesia artinya?", gambar: "🔴", opsi: ["💪 Berani", "😢 Sedih", "😴 Malas", "😨 Takut"], jawab: "💪 Berani" },
+        { tanya: "Warna putih pada bendera Indonesia artinya?", gambar: "⚪", opsi: ["🤍 Suci / Bersih", "⚫ Kotor", "😡 Marah", "🤢 Sakit"], jawab: "🤍 Suci / Bersih" },
+        { tanya: "Sila pertama Pancasila berbunyi Ketuhanan Yang Maha?", gambar: "☝️", opsi: ["☝️ Esa", "✌️ Dua", "🤟 Tiga", "🖐️ Lima"], jawab: "☝️ Esa" },
+        { tanya: "Semboyan negara kita adalah Bhinneka Tunggal?", gambar: "🇮🇩", opsi: ["🇮🇩 Ika", "🌊 Laut", "⛰️ Gunung", "🌸 Bunga"], jawab: "🇮🇩 Ika" },
+        { tanya: "Dengan teman yang berbeda suku kita harus tetap?", gambar: "🤝", opsi: ["🤝 Rukun & Bersatu", "😡 Bertengkar", "😜 Mengejek", "🏃 Bermusuhan"], jawab: "🤝 Rukun & Bersatu" }
+      ]
+    }
+  };
+
+  let modulAktif = null;
+  let indexSoal = 0;
+  let jumlahBenar = 0;
+  let riwayatJawaban = [];
+  let namaSiswa = "";
+  let sedangMenjawab = false;
+
+  // ==========================================
+  // 1. SUARA GURU JERNIH & PEMBACA PILIHAN GANDA
+  // ==========================================
+  let suaraIndonesiaTerbaik = null;
+
+  function muatSuaraTerbaik() {
+    if (!('speechSynthesis' in window)) return;
+    const daftarSuara = window.speechSynthesis.getVoices();
+    const prioritas = [
+      "Google Bahasa Indonesia",
+      "Microsoft Gadis",
+      "Damayanti",
+      "id-ID"
+    ];
+
+    for (const nama of prioritas) {
+      const ketemu = daftarSuara.find(v => 
+        v.lang.toLowerCase().includes('id') && 
+        (v.name.includes(nama) || v.lang.toLowerCase().includes(nama.toLowerCase()))
+      );
+      if (ketemu) {
+        suaraIndonesiaTerbaik = ketemu;
+        break;
+      }
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    muatSuaraTerbaik();
+    window.speechSynthesis.onvoiceschanged = muatSuaraTerbaik;
+  }
+
+  function buatUtterance(teks) {
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    if (suaraIndonesiaTerbaik) {
+      u.voice = suaraIndonesiaTerbaik;
+    }
+    u.rate = 0.82;  // Tempo pelan & jelas
+    u.pitch = 1.08; // Nada ramah ibu guru TK
+    u.volume = 1.0;
+    return u;
+  }
+
+  function bacaSoal() {
+    if (recognition) {
+      try { recognition.abort(); } catch(e) {}
+    }
+    if (!('speechSynthesis' in window)) return;
+
+    window.speechSynthesis.cancel();
+    if (!suaraIndonesiaTerbaik) muatSuaraTerbaik();
+
+    const dataSoal = modulAktif.soal[indexSoal];
+    const daftarPilihan = dataSoal.opsi.map(opsi => bersihkanTeks(opsi));
+
+    const bagianTeks = [
+      dataSoal.tanya,
+      `Pilihannya adalah:`,
+      `${daftarPilihan[0]}.`,
+      `${daftarPilihan[1]}.`,
+      `${daftarPilihan[2]}.`,
+      `atau ${daftarPilihan[3]}.`
+    ];
+
+    bagianTeks.forEach((kalimat) => {
+      const u = buatUtterance(kalimat);
+      window.speechSynthesis.speak(u);
+    });
+  }
+
+  // ==========================================
+  // 2. PENGENALAN SUARA (JAWAB PAKAI SUARA)
+  // ==========================================
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+
+    recognition.onstart = function() {
+      const btnMic = document.getElementById('btn-mic');
+      btnMic.classList.add('mendengarkan');
+      btnMic.innerText = "👂 Mendengarkan... Ayo bicara!";
+      document.getElementById('status-suara').innerText = "Sebutkan jawabanmu sekarang...";
+    };
+
+    recognition.onend = function() {
+      const btnMic = document.getElementById('btn-mic');
+      btnMic.classList.remove('mendengarkan');
+      btnMic.innerText = "🎤 Jawab Pakai Suara";
+    };
+
+    recognition.onerror = function() {
+      document.getElementById('status-suara').innerText = "Suara belum terdengar jelas, coba tekan mikrofon lagi ya!";
+    };
+
+    recognition.onresult = function(event) {
+      let ucapan = event.results[0][0].transcript.toLowerCase().trim();
+      document.getElementById('status-suara').innerText = `Kamu menjawab: "${ucapan}"`;
+      cocokkanSuaraDenganOpsi(ucapan);
+    };
+  }
+
+  function mulaiDengarJawaban() {
+    if (sedangMenjawab) return;
+    if (!recognition) {
+      alert("Browser ini belum mendukung fitur suara. Silakan gunakan Google Chrome ya!");
+      return;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    try {
+      recognition.start();
+    } catch (e) {}
+  }
+
+  const kamusAngka = {
+    "nol": "0", "satu": "1", "dua": "2", "tiga": "3", "empat": "4",
+    "lima": "5", "enam": "6", "tujuh": "7", "delapan": "8", "sembilan": "9", "sepuluh": "10"
+  };
+
+  function bersihkanTeks(teks) {
+    return teks.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
+               .replace(/[^a-zA-Z0-9\s]/g, '')
+               .toLowerCase()
+               .trim();
+  }
+
+  function cocokkanSuaraDenganOpsi(ucapan) {
+    let ucapanKonversi = ucapan;
+    for (const kata in kamusAngka) {
+      if (ucapan === kata || ucapan.includes(kata)) {
+        ucapanKonversi = kamusAngka[kata];
+      }
+    }
+
+    const dataSoal = modulAktif.soal[indexSoal];
+    const semuaTombol = document.querySelectorAll('.btn-opsi');
+
+    for (let i = 0; i < dataSoal.opsi.length; i++) {
+      const teksOpsiBersih = bersihkanTeks(dataSoal.opsi[i]);
+      if (
+        ucapan.includes(teksOpsiBersih) ||
+        teksOpsiBersih.includes(ucapan) ||
+        ucapanKonversi === teksOpsiBersih
+      ) {
+        cekJawaban(dataSoal.opsi[i], semuaTombol[i]);
+        return;
+      }
+    }
+
+    document.getElementById('status-suara').innerText = `Terdengar "${ucapan}", belum cocok. Coba tekan mikrofon dan ucapkan lagi ya!`;
+  }
+
+  // ==========================================
+  // 3. ALUR PERMAINAN & KIRIM DATA VIA FETCH()
+  // ==========================================
+  window.onload = function() {
+    const wadahModul = document.getElementById('daftar-modul');
+    const warnaKelas = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+    let i = 0;
+    for (const kode in bankSoal) {
+      const m = bankSoal[kode];
+      const btn = document.createElement('button');
+      btn.className = `btn-modul ${warnaKelas[i % warnaKelas.length]}`;
+      btn.innerHTML = `<span class="ikon">${m.ikon}</span><span>${m.judul}</span>`;
+      btn.onclick = () => mulaiKuis(kode);
+      wadahModul.appendChild(btn);
+      i++;
+    }
+  };
+
+  function mulaiKuis(kodeModul) {
+    namaSiswa = document.getElementById('nama-anak').value.trim();
+    if (!namaSiswa) {
+      alert("Tulis nama kamu dulu ya! 😊");
+      document.getElementById('nama-anak').focus();
+      return;
+    }
+    modulAktif = bankSoal[kodeModul];
+    indexSoal = 0;
+    jumlahBenar = 0;
+    riwayatJawaban = [];
+    sedangMenjawab = false;
+
+    document.getElementById('halaman-awal').classList.add('hidden');
+    document.getElementById('halaman-kuis').classList.remove('hidden');
+    tampilkanSoal();
+  }
+
+  function tampilkanSoal() {
+    sedangMenjawab = false;
+    const dataSoal = modulAktif.soal[indexSoal];
+    document.getElementById('info-modul').innerText = modulAktif.judul;
+    document.getElementById('info-nomor').innerText = `Soal ${indexSoal + 1}/${modulAktif.soal.length}`;
+    document.getElementById('tampil-gambar').innerText = dataSoal.gambar;
+    document.getElementById('tampil-soal').innerText = dataSoal.tanya;
+    document.getElementById('status-suara').innerText = "Tekan tombol merah di atas lalu sebutkan jawabanmu!";
+
+    const wadahOpsi = document.getElementById('wadah-opsi');
+    wadahOpsi.innerHTML = "";
+
+    dataSoal.opsi.forEach(pilihan => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-opsi';
+      btn.innerText = pilihan;
+      btn.onclick = () => cekJawaban(pilihan, btn);
+      wadahOpsi.appendChild(btn);
+    });
+
+    bacaSoal();
+  }
+
+  function bunyiEfek(isBenar) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      if (isBenar) {
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+      } else {
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.setValueAtTime(220, ctx.currentTime + 0.15);
+      }
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch(e) {}
+  }
+
+  function cekJawaban(pilihanUser, tombolDipilih) {
+    if (sedangMenjawab) return;
+    sedangMenjawab = true;
+
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (recognition) {
+      try { recognition.abort(); } catch(e) {}
+    }
+
+    const dataSoal = modulAktif.soal[indexSoal];
+    const isBenar = (pilihanUser === dataSoal.jawab);
+    
+    bunyiEfek(isBenar);
+
+    if (isBenar) {
+      jumlahBenar++;
+      if (tombolDipilih) tombolDipilih.classList.add('benar');
+    } else {
+      if (tombolDipilih) tombolDipilih.classList.add('salah');
+    }
+    riwayatJawaban.push(`S${indexSoal+1}:${isBenar ? 'Benar' : 'Salah'}`);
+
+    setTimeout(() => {
+      indexSoal++;
+      if (indexSoal < modulAktif.soal.length) {
+        tampilkanSoal();
+      } else {
+        selesaiKuis();
+      }
+    }, 900);
+  }
+
+  function selesaiKuis() {
+    document.getElementById('halaman-kuis').classList.add('hidden');
+    document.getElementById('halaman-hasil').classList.remove('hidden');
+
+    const totalSoal = modulAktif.soal.length;
+    const jumlahSalah = totalSoal - jumlahBenar;
+    const skorAkhir = Math.round((jumlahBenar / totalSoal) * 100);
+
+    document.getElementById('ucapan-nama').innerText = `Hebat sekali, ${namaSiswa}!`;
+    document.getElementById('tampil-skor').innerText = skorAkhir;
+    document.getElementById('status-simpan').innerText = "Menyimpan nilai ke spreadsheet...";
+
+    const payload = {
+      nama: namaSiswa,
+      modul: modulAktif.judul,
+      benar: jumlahBenar,
+      salah: jumlahSalah,
+      skor: skorAkhir,
+      detail: riwayatJawaban.join(", ")
+    };
+
+    // Kirim data ke Google Apps Script menggunakan fetch()
+    fetch(URL_APPS_SCRIPT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      document.getElementById('status-simpan').innerText = "✅ Nilai berhasil tersimpan ke buku guru!";
+    })
+    .catch((err) => {
+      document.getElementById('status-simpan').innerText = "❌ Gagal menyimpan nilai. Periksa koneksi internet.";
+      console.error(err);
+    });
+  }
+
+  function kembaliMenu() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (recognition) {
+      try { recognition.abort(); } catch(e) {}
+    }
+    document.getElementById('halaman-hasil').classList.add('hidden');
+    document.getElementById('halaman-kuis').classList.add('hidden');
+    document.getElementById('halaman-awal').classList.remove('hidden');
+  }
+</script>
+
+</body>
+</html>
