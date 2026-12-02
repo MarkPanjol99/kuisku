@@ -176,7 +176,7 @@
     <div class="soal-box" id="tampil-soal">Pertanyaan</div>
 
     <!-- TOMBOL JAWAB PAKAI SUARA -->
-    <button id="btn-mic" class="btn-mic" onclick="mulaiDengarJawaban()">🎤 Jawab Pakai Suara</button>
+    <button id="btn-mic" class="btn-mic" onclick="mulaiDengarJawaban(false)">🎤 Jawab Pakai Suara</button>
     <div id="status-suara">Dengarkan ibu guru membacakan soal ya...</div>
     
     <div class="opsi-grid" id="wadah-opsi"></div>
@@ -196,7 +196,7 @@
   // =========================================================================
   // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
   // =========================================================================
-  const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxC4Q-ptLL_3evT4L_PRSHk5a5H2CKll2nuTZrcUx-hQtlxoKHyFr5HdsXykIptLez5/exec";
+  const URL_APPS_SCRIPT = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec";
 
   // 20 MODUL × 10 SOAL = 200 SOAL ANAK TK
   const bankSoal = {
@@ -509,7 +509,6 @@
   let namaSiswa = "";
   let sedangMenjawab = false;
 
-  // Daftar ucapan pujian & penyemangat dari guru
   const ucapanBenar = [
     "Hebat sekali! Jawabanmu benar!",
     "Pintar! Kamu luar biasa!",
@@ -592,13 +591,13 @@
     bagianTeks.forEach((kalimat, urutan) => {
       const u = buatUtterance(kalimat);
       
-      // Otomatis nyalakan mikrofon setelah pilihan terakhir selesai dibacakan
+      // Jeda 900ms setelah pilihan terakhir selesai dibacakan agar tidak menangkap gema speaker
       if (urutan === bagianTeks.length - 1) {
         u.onend = function() {
           if (!sedangMenjawab) {
             setTimeout(() => {
               mulaiDengarJawaban(true);
-            }, 400);
+            }, 900);
           }
         };
       }
@@ -626,14 +625,13 @@
 
     u.onend = lanjutkan;
     u.onerror = lanjutkan;
-    // Pengaman waktu maksimal 3,5 detik jika browser tidak memicu onend
     setTimeout(lanjutkan, 3500);
 
     window.speechSynthesis.speak(u);
   }
 
   // ==========================================
-  // 2. PENGENALAN SUARA (JAWAB PAKAI SUARA)
+  // 2. PENGENALAN SUARA CERDAS & AUTO-RETRY
   // ==========================================
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
@@ -664,7 +662,7 @@
     };
 
     recognition.onresult = function(event) {
-      let ucapan = event.results[0][0].transcript.toLowerCase().trim();
+      let ucapan = event.results[0][0].transcript.trim();
       document.getElementById('status-suara').innerText = `Kamu menjawab: "${ucapan}"`;
       cocokkanSuaraDenganOpsi(ucapan);
     };
@@ -687,41 +685,81 @@
   }
 
   const kamusAngka = {
-    "nol": "0", "satu": "1", "dua": "2", "tiga": "3", "empat": "4",
-    "lima": "5", "enam": "6", "tujuh": "7", "delapan": "8", "sembilan": "9", "sepuluh": "10"
+    "nol": "0", "kosong": "0",
+    "satu": "1", "se": "1",
+    "dua": "2", "duwa": "2",
+    "tiga": "3",
+    "empat": "4", "ampat": "4",
+    "lima": "5",
+    "enam": "6", "nam": "6",
+    "tujuh": "7", "tuju": "7",
+    "delapan": "8", "lapan": "8",
+    "sembilan": "9",
+    "sepuluh": "10", "puluh": "10"
   };
 
   function bersihkanTeks(teks) {
     return teks.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
-               .replace(/[^a-zA-Z0-9\s]/g, '')
+               .replace(/[^a-zA-Z0-9\s]/g, ' ')
+               .replace(/\s+/g, ' ')
                .toLowerCase()
                .trim();
   }
 
-  function cocokkanSuaraDenganOpsi(ucapan) {
-    let ucapanKonversi = ucapan;
-    for (const kata in kamusAngka) {
-      if (ucapan === kata || ucapan.includes(kata)) {
-        ucapanKonversi = kamusAngka[kata];
-      }
-    }
+  function normalisasiAngka(kalimat) {
+    return kalimat.split(' ').map(kata => kamusAngka[kata] || kata).join(' ');
+  }
+
+  function cocokkanSuaraDenganOpsi(ucapanAsli) {
+    const ucapanBersih = bersihkanTeks(ucapanAsli);
+    const ucapanNormal = normalisasiAngka(ucapanBersih);
+    const kataUcapan = ucapanNormal.split(' ').filter(k => k.length > 0);
 
     const dataSoal = modulAktif.soal[indexSoal];
     const semuaTombol = document.querySelectorAll('.btn-opsi');
 
+    let indexTerbaik = -1;
+    let skorTertinggi = 0;
+
     for (let i = 0; i < dataSoal.opsi.length; i++) {
-      const teksOpsiBersih = bersihkanTeks(dataSoal.opsi[i]);
+      const opsiBersih = bersihkanTeks(dataSoal.opsi[i]);
+      const opsiNormal = normalisasiAngka(opsiBersih);
+
+      // 1. Kecocokan langsung (exact atau substring dua arah)
       if (
-        ucapan.includes(teksOpsiBersih) ||
-        teksOpsiBersih.includes(ucapan) ||
-        ucapanKonversi === teksOpsiBersih
+        ucapanNormal === opsiNormal ||
+        (opsiNormal.length >= 2 && ucapanNormal.includes(opsiNormal)) ||
+        (ucapanNormal.length >= 2 && opsiNormal.includes(ucapanNormal))
       ) {
         cekJawaban(dataSoal.opsi[i], semuaTombol[i]);
         return;
       }
+
+      // 2. Kecocokan per kata inti (misal: "a" cocok dengan "huruf a")
+      const kataOpsi = opsiNormal.split(' ').filter(k => k !== 'huruf' && k !== 'dan');
+      let cocok = 0;
+      for (const ko of kataOpsi) {
+        if (kataUcapan.includes(ko)) {
+          cocok++;
+        }
+      }
+
+      if (cocok > skorTertinggi) {
+        skorTertinggi = cocok;
+        indexTerbaik = i;
+      }
     }
 
-    document.getElementById('status-suara').innerText = `Terdengar "${ucapan}", belum cocok. Coba tekan mikrofon dan ucapkan lagi ya!`;
+    if (indexTerbaik !== -1 && skorTertinggi > 0) {
+      cekJawaban(dataSoal.opsi[indexTerbaik], semuaTombol[indexTerbaik]);
+      return;
+    }
+
+    // Jika belum cocok, beri tahu anak dan hidupkan mikrofon kembali secara otomatis
+    document.getElementById('status-suara').innerText = `Terdengar "${ucapanAsli}", belum cocok. Ucapkan lagi ya!`;
+    setTimeout(() => {
+      if (!sedangMenjawab) mulaiDengarJawaban(true);
+    }, 1000);
   }
 
   // ==========================================
@@ -827,7 +865,6 @@
     }
     riwayatJawaban.push(`S${indexSoal+1}:${isBenar ? 'Benar' : 'Salah'}`);
 
-    // Guru mengucapkan pujian/semangat terlebih dahulu sebelum lanjut soal berikutnya
     ucapkanUmpanBalik(isBenar, () => {
       indexSoal++;
       if (indexSoal < modulAktif.soal.length) {
@@ -850,7 +887,6 @@
     document.getElementById('tampil-skor').innerText = skorAkhir;
     document.getElementById('status-simpan').innerText = "Menyimpan nilai ke spreadsheet...";
 
-    // Guru membacakan ucapan selamat di halaman hasil akhir
     if ('speechSynthesis' in window) {
       const u = buatUtterance(`Selamat ${namaSiswa}! Permainan selesai. Nilaimu ${skorAkhir}.`);
       window.speechSynthesis.speak(u);
