@@ -177,7 +177,7 @@
 
     <!-- TOMBOL JAWAB PAKAI SUARA -->
     <button id="btn-mic" class="btn-mic" onclick="mulaiDengarJawaban()">🎤 Jawab Pakai Suara</button>
-    <div id="status-suara">Tekan tombol merah di atas lalu sebutkan jawabanmu!</div>
+    <div id="status-suara">Dengarkan ibu guru membacakan soal ya...</div>
     
     <div class="opsi-grid" id="wadah-opsi"></div>
   </div>
@@ -509,8 +509,21 @@
   let namaSiswa = "";
   let sedangMenjawab = false;
 
+  // Daftar ucapan pujian & penyemangat dari guru
+  const ucapanBenar = [
+    "Hebat sekali! Jawabanmu benar!",
+    "Pintar! Kamu luar biasa!",
+    "Wah, betul sekali! Anak cerdas!",
+    "Bagus sekali! Terus semangat ya!"
+  ];
+  const ucapanSalah = [
+    "Hampir tepat, ayo semangat di soal berikutnya ya!",
+    "Belum tepat sayang, yuk kita coba soal selanjutnya!",
+    "Tidak apa-apa, tetap semangat belajar ya!"
+  ];
+
   // ==========================================
-  // 1. SUARA GURU JERNIH & PEMBACA PILIHAN GANDA
+  // 1. SUARA GURU JERNIH + AUTO-MIC
   // ==========================================
   let suaraIndonesiaTerbaik = null;
 
@@ -547,8 +560,8 @@
     if (suaraIndonesiaTerbaik) {
       u.voice = suaraIndonesiaTerbaik;
     }
-    u.rate = 0.82;  // Tempo pelan & jelas
-    u.pitch = 1.08; // Nada ramah ibu guru TK
+    u.rate = 0.84;
+    u.pitch = 1.08;
     u.volume = 1.0;
     return u;
   }
@@ -562,6 +575,8 @@
     window.speechSynthesis.cancel();
     if (!suaraIndonesiaTerbaik) muatSuaraTerbaik();
 
+    document.getElementById('status-suara').innerText = "Dengarkan ibu guru membacakan soal ya...";
+
     const dataSoal = modulAktif.soal[indexSoal];
     const daftarPilihan = dataSoal.opsi.map(opsi => bersihkanTeks(opsi));
 
@@ -574,10 +589,47 @@
       `atau ${daftarPilihan[3]}.`
     ];
 
-    bagianTeks.forEach((kalimat) => {
+    bagianTeks.forEach((kalimat, urutan) => {
       const u = buatUtterance(kalimat);
+      
+      // Otomatis nyalakan mikrofon setelah pilihan terakhir selesai dibacakan
+      if (urutan === bagianTeks.length - 1) {
+        u.onend = function() {
+          if (!sedangMenjawab) {
+            setTimeout(() => {
+              mulaiDengarJawaban(true);
+            }, 400);
+          }
+        };
+      }
+      
       window.speechSynthesis.speak(u);
     });
+  }
+
+  function ucapkanUmpanBalik(isBenar, setelahSelesai) {
+    if (!('speechSynthesis' in window)) {
+      setTimeout(setelahSelesai, 900);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const daftar = isBenar ? ucapanBenar : ucapanSalah;
+    const kalimat = daftar[Math.floor(Math.random() * daftar.length)];
+    const u = buatUtterance(kalimat);
+
+    let sudahLanjut = false;
+    const lanjutkan = () => {
+      if (sudahLanjut) return;
+      sudahLanjut = true;
+      setTimeout(setelahSelesai, 300);
+    };
+
+    u.onend = lanjutkan;
+    u.onerror = lanjutkan;
+    // Pengaman waktu maksimal 3,5 detik jika browser tidak memicu onend
+    setTimeout(lanjutkan, 3500);
+
+    window.speechSynthesis.speak(u);
   }
 
   // ==========================================
@@ -596,7 +648,7 @@
       const btnMic = document.getElementById('btn-mic');
       btnMic.classList.add('mendengarkan');
       btnMic.innerText = "👂 Mendengarkan... Ayo bicara!";
-      document.getElementById('status-suara').innerText = "Sebutkan jawabanmu sekarang...";
+      document.getElementById('status-suara').innerText = "Silakan ucapkan jawabanmu sekarang...";
     };
 
     recognition.onend = function() {
@@ -606,7 +658,9 @@
     };
 
     recognition.onerror = function() {
-      document.getElementById('status-suara').innerText = "Suara belum terdengar jelas, coba tekan mikrofon lagi ya!";
+      if (!sedangMenjawab) {
+        document.getElementById('status-suara').innerText = "Tekan tombol mikrofon merah lalu ucapkan jawabanmu!";
+      }
     };
 
     recognition.onresult = function(event) {
@@ -616,13 +670,17 @@
     };
   }
 
-  function mulaiDengarJawaban() {
+  function mulaiDengarJawaban(otomatis = false) {
     if (sedangMenjawab) return;
     if (!recognition) {
-      alert("Browser ini belum mendukung fitur suara. Silakan gunakan Google Chrome ya!");
+      if (!otomatis) {
+        alert("Browser ini belum mendukung fitur suara. Silakan gunakan Google Chrome ya!");
+      }
       return;
     }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (!otomatis && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     try {
       recognition.start();
     } catch (e) {}
@@ -709,7 +767,6 @@
     document.getElementById('info-nomor').innerText = `Soal ${indexSoal + 1}/${modulAktif.soal.length}`;
     document.getElementById('tampil-gambar').innerText = dataSoal.gambar;
     document.getElementById('tampil-soal').innerText = dataSoal.tanya;
-    document.getElementById('status-suara').innerText = "Tekan tombol merah di atas lalu sebutkan jawabanmu!";
 
     const wadahOpsi = document.getElementById('wadah-opsi');
     wadahOpsi.innerHTML = "";
@@ -763,19 +820,22 @@
     if (isBenar) {
       jumlahBenar++;
       if (tombolDipilih) tombolDipilih.classList.add('benar');
+      document.getElementById('status-suara').innerText = "🌟 Benar! Hebat sekali!";
     } else {
       if (tombolDipilih) tombolDipilih.classList.add('salah');
+      document.getElementById('status-suara').innerText = `💡 Jawabannya adalah: ${dataSoal.jawab}`;
     }
     riwayatJawaban.push(`S${indexSoal+1}:${isBenar ? 'Benar' : 'Salah'}`);
 
-    setTimeout(() => {
+    // Guru mengucapkan pujian/semangat terlebih dahulu sebelum lanjut soal berikutnya
+    ucapkanUmpanBalik(isBenar, () => {
       indexSoal++;
       if (indexSoal < modulAktif.soal.length) {
         tampilkanSoal();
       } else {
         selesaiKuis();
       }
-    }, 900);
+    });
   }
 
   function selesaiKuis() {
@@ -790,6 +850,12 @@
     document.getElementById('tampil-skor').innerText = skorAkhir;
     document.getElementById('status-simpan').innerText = "Menyimpan nilai ke spreadsheet...";
 
+    // Guru membacakan ucapan selamat di halaman hasil akhir
+    if ('speechSynthesis' in window) {
+      const u = buatUtterance(`Selamat ${namaSiswa}! Permainan selesai. Nilaimu ${skorAkhir}.`);
+      window.speechSynthesis.speak(u);
+    }
+
     const payload = {
       nama: namaSiswa,
       modul: modulAktif.judul,
@@ -799,7 +865,6 @@
       detail: riwayatJawaban.join(", ")
     };
 
-    // Kirim data ke Google Apps Script menggunakan fetch()
     fetch(URL_APPS_SCRIPT, {
       method: "POST",
       mode: "no-cors",
