@@ -113,13 +113,15 @@
       color: white;
       border: none;
       border-radius: 50px;
-      padding: 12px 24px;
+      padding: 14px 24px;
       font-size: 1.15em;
       font-family: 'Fredoka', sans-serif;
       cursor: pointer;
       margin: 4px 0 8px 0;
       box-shadow: 0 5px 0 #d64545;
       transition: 0.2s;
+      width: 90%;
+      max-width: 340px;
     }
     .btn-mic.mendengarkan {
       background: #2ecc71;
@@ -128,15 +130,16 @@
     }
     @keyframes pulse {
       0% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      50% { transform: scale(1.05); }
       100% { transform: scale(1); }
     }
     #status-suara {
       font-size: 0.95em;
       color: #555;
-      min-height: 22px;
+      min-height: 24px;
       margin-bottom: 12px;
       font-style: italic;
+      padding: 0 8px;
     }
     .btn-kembali-kecil {
       background: #dfe6e9;
@@ -175,9 +178,9 @@
     </div>
     <div class="soal-box" id="tampil-soal">Pertanyaan</div>
 
-    <!-- TOMBOL JAWAB PAKAI SUARA -->
-    <button id="btn-mic" class="btn-mic" onclick="mulaiDengarJawaban(false)">🎤 Jawab Pakai Suara</button>
-    <div id="status-suara">Dengarkan ibu guru membacakan soal ya...</div>
+    <!-- TOMBOL JAWAB PAKAI SUARA (KHUSUS MOBILE & DESKTOP) -->
+    <button id="btn-mic" class="btn-mic" onclick="mulaiDengarJawaban()">🎤 Tekan & Ucapkan Jawaban</button>
+    <div id="status-suara">Tekan tombol merah di atas lalu sebutkan jawabanmu!</div>
     
     <div class="opsi-grid" id="wadah-opsi"></div>
   </div>
@@ -522,7 +525,7 @@
   ];
 
   // ==========================================
-  // 1. SUARA GURU JERNIH + AUTO-MIC
+  // 1. SUARA GURU JERNIH + PEMBACA PILIHAN
   // ==========================================
   let suaraIndonesiaTerbaik = null;
 
@@ -566,7 +569,7 @@
   }
 
   function bacaSoal() {
-    if (recognition) {
+    if (recognition && micSedangAktif) {
       try { recognition.abort(); } catch(e) {}
     }
     if (!('speechSynthesis' in window)) return;
@@ -574,7 +577,7 @@
     window.speechSynthesis.cancel();
     if (!suaraIndonesiaTerbaik) muatSuaraTerbaik();
 
-    document.getElementById('status-suara').innerText = "Dengarkan ibu guru membacakan soal ya...";
+    document.getElementById('status-suara').innerText = "Dengarkan soal, lalu tekan tombol merah untuk menjawab!";
 
     const dataSoal = modulAktif.soal[indexSoal];
     const daftarPilihan = dataSoal.opsi.map(opsi => bersihkanTeks(opsi));
@@ -588,20 +591,8 @@
       `atau ${daftarPilihan[3]}.`
     ];
 
-    bagianTeks.forEach((kalimat, urutan) => {
+    bagianTeks.forEach((kalimat) => {
       const u = buatUtterance(kalimat);
-      
-      // Jeda 900ms setelah pilihan terakhir selesai dibacakan agar tidak menangkap gema speaker
-      if (urutan === bagianTeks.length - 1) {
-        u.onend = function() {
-          if (!sedangMenjawab) {
-            setTimeout(() => {
-              mulaiDengarJawaban(true);
-            }, 900);
-          }
-        };
-      }
-      
       window.speechSynthesis.speak(u);
     });
   }
@@ -631,57 +622,97 @@
   }
 
   // ==========================================
-  // 2. PENGENALAN SUARA CERDAS & AUTO-RETRY
+  // 2. PENGENALAN SUARA KHUSUS HP ANDROID & iOS
   // ==========================================
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
+  let micSedangAktif = false;
 
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
     recognition.lang = 'id-ID';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 3;
+    recognition.interimResults = true; // Langsung menangkap ucapan tanpa jeda lama di HP
+    recognition.continuous = false;
+    recognition.maxAlternatives = 5;
 
     recognition.onstart = function() {
+      micSedangAktif = true;
       const btnMic = document.getElementById('btn-mic');
       btnMic.classList.add('mendengarkan');
-      btnMic.innerText = "👂 Mendengarkan... Ayo bicara!";
-      document.getElementById('status-suara').innerText = "Silakan ucapkan jawabanmu sekarang...";
+      btnMic.innerText = "👂 Silakan Bicara Sekarang...";
+      document.getElementById('status-suara').innerText = "Mikrofon aktif! Ucapkan jawabanmu...";
     };
 
     recognition.onend = function() {
+      micSedangAktif = false;
       const btnMic = document.getElementById('btn-mic');
       btnMic.classList.remove('mendengarkan');
-      btnMic.innerText = "🎤 Jawab Pakai Suara";
+      btnMic.innerText = "🎤 Tekan & Ucapkan Jawaban";
     };
 
-    recognition.onerror = function() {
-      if (!sedangMenjawab) {
-        document.getElementById('status-suara').innerText = "Tekan tombol mikrofon merah lalu ucapkan jawabanmu!";
+    recognition.onerror = function(event) {
+      micSedangAktif = false;
+      let pesanError = "Coba tekan tombol merah lagi dan bicara lebih dekat ke HP.";
+      if (event.error === 'not-allowed') {
+        pesanError = "❌ Izin mikrofon ditolak! Buka lewat Google Chrome & izinkan mikrofon.";
+      } else if (event.error === 'no-speech') {
+        pesanError = "Suara belum terdengar. Tekan tombol merah lalu ucapkan jawabanmu!";
+      } else if (event.error === 'network') {
+        pesanError = "❌ Koneksi internet terputus, pengenalan suara butuh internet.";
       }
+      document.getElementById('status-suara').innerText = pesanError;
     };
 
     recognition.onresult = function(event) {
-      let ucapan = event.results[0][0].transcript.trim();
-      document.getElementById('status-suara').innerText = `Kamu menjawab: "${ucapan}"`;
-      cocokkanSuaraDenganOpsi(ucapan);
+      if (sedangMenjawab) return;
+
+      let semuaTranskrip = [];
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let j = 0; j < event.results[i].length; j++) {
+          semuaTranskrip.push(event.results[i][j].transcript.trim());
+        }
+      }
+
+      const teksTerbaca = semuaTranskrip[0] || "";
+      document.getElementById('status-suara').innerText = `Terdengar: "${teksTerbaca}"`;
+
+      for (const kandidat of semuaTranskrip) {
+        if (cocokkanSuaraDenganOpsi(kandidat)) {
+          try { recognition.stop(); } catch(e) {}
+          return;
+        }
+      }
+
+      if (event.results[event.results.length - 1].isFinal) {
+        document.getElementById('status-suara').innerText = `Terdengar "${teksTerbaca}", belum cocok. Tekan tombol merah & ucapkan lagi!`;
+      }
     };
   }
 
-  function mulaiDengarJawaban(otomatis = false) {
+  function mulaiDengarJawaban() {
     if (sedangMenjawab) return;
     if (!recognition) {
-      if (!otomatis) {
-        alert("Browser ini belum mendukung fitur suara. Silakan gunakan Google Chrome ya!");
-      }
+      alert("Browser ini belum mendukung suara. Silakan buka link ini menggunakan aplikasi Google Chrome ya!");
       return;
     }
-    if (!otomatis && 'speechSynthesis' in window) {
+
+    // Matikan suara guru terlebih dahulu agar hardware mikrofon HP tidak terkunci
+    if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
-    try {
-      recognition.start();
-    } catch (e) {}
+
+    if (micSedangAktif) {
+      try { recognition.stop(); } catch (e) {}
+      return;
+    }
+
+    setTimeout(() => {
+      try {
+        recognition.start();
+      } catch (e) {
+        document.getElementById('status-suara').innerText = "Tekan sekali lagi tombol merah di atas.";
+      }
+    }, 250);
   }
 
   const kamusAngka = {
@@ -725,17 +756,15 @@
       const opsiBersih = bersihkanTeks(dataSoal.opsi[i]);
       const opsiNormal = normalisasiAngka(opsiBersih);
 
-      // 1. Kecocokan langsung (exact atau substring dua arah)
       if (
         ucapanNormal === opsiNormal ||
         (opsiNormal.length >= 2 && ucapanNormal.includes(opsiNormal)) ||
         (ucapanNormal.length >= 2 && opsiNormal.includes(ucapanNormal))
       ) {
         cekJawaban(dataSoal.opsi[i], semuaTombol[i]);
-        return;
+        return true;
       }
 
-      // 2. Kecocokan per kata inti (misal: "a" cocok dengan "huruf a")
       const kataOpsi = opsiNormal.split(' ').filter(k => k !== 'huruf' && k !== 'dan');
       let cocok = 0;
       for (const ko of kataOpsi) {
@@ -752,14 +781,10 @@
 
     if (indexTerbaik !== -1 && skorTertinggi > 0) {
       cekJawaban(dataSoal.opsi[indexTerbaik], semuaTombol[indexTerbaik]);
-      return;
+      return true;
     }
 
-    // Jika belum cocok, beri tahu anak dan hidupkan mikrofon kembali secara otomatis
-    document.getElementById('status-suara').innerText = `Terdengar "${ucapanAsli}", belum cocok. Ucapkan lagi ya!`;
-    setTimeout(() => {
-      if (!sedangMenjawab) mulaiDengarJawaban(true);
-    }, 1000);
+    return false;
   }
 
   // ==========================================
@@ -846,7 +871,7 @@
     sedangMenjawab = true;
 
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    if (recognition) {
+    if (recognition && micSedangAktif) {
       try { recognition.abort(); } catch(e) {}
     }
 
@@ -920,7 +945,7 @@
 
   function kembaliMenu() {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    if (recognition) {
+    if (recognition && micSedangAktif) {
       try { recognition.abort(); } catch(e) {}
     }
     document.getElementById('halaman-hasil').classList.add('hidden');
